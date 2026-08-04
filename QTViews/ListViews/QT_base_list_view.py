@@ -623,10 +623,24 @@ class QTBaseListView(QWidget):
 
     def _build_bottom_bar(self, root: QVBoxLayout):
         bottom = QHBoxLayout()
+        bottom.setSpacing(10)
         self.add_button = QPushButton(self.ADD_BUTTON_TEXT)
         self.add_button.clicked.connect(self._on_add_item)
         bottom.addStretch(1)
         bottom.addWidget(self.add_button)
+
+        # Azioni secondarie di dominio (es. "Importa da estratto conto"
+        # nella list view delle spese): stanno accanto al bottone di
+        # aggiunta, senza che ogni sottoclasse debba riscrivere la barra.
+        self.extra_buttons: dict = {}
+        for label, callback, tooltip in self.extra_bottom_buttons():
+            button = QPushButton(label)
+            if tooltip:
+                button.setToolTip(tooltip)
+            button.clicked.connect(callback)
+            bottom.addWidget(button)
+            self.extra_buttons[label] = button
+
         bottom.addStretch(1)
         root.addLayout(bottom)
 
@@ -884,6 +898,16 @@ class QTBaseListView(QWidget):
         item (per attivarne il dettaglio) oppure None se annullato.
         """
         return None
+
+    def extra_bottom_buttons(self) -> list[tuple[str, callable, str]]:
+        """
+        Bottoni aggiuntivi da affiancare a quello di aggiunta.
+
+        Ogni voce e' una tupla ``(etichetta, callback, tooltip)``; il
+        callback non riceve argomenti. Restituire ``[]`` (default) lascia
+        la barra con il solo bottone di aggiunta.
+        """
+        return []
 
     def id_for_index(self, source_index):
         """Estrae l'id dell'item dato un indice del source model."""

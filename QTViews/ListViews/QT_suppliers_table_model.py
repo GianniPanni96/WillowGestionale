@@ -14,9 +14,10 @@ from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex
 
 from Gestionale_Enums import SupplierAggregateData
 from Model import DBSuppliersColumns
+from QTViews.ListViews.QT_base_list_view import WarningSupportMixin
 
 
-class SuppliersTableModel(QAbstractTableModel):
+class SuppliersTableModel(WarningSupportMixin, QAbstractTableModel):
     """
     Modello dati fornitori per QTableView.
 
@@ -46,12 +47,16 @@ class SuppliersTableModel(QAbstractTableModel):
 
     ROLE_SUPPLIER_ID = Qt.UserRole + 2
 
+    # Chiave con cui il SupplierWarningService indicizza i warning.
+    WARNING_KEY_FIELD = "name"
+
     def __init__(self, rows, parent=None):
         super().__init__(parent)
         self._rows = rows
         # Tooltip degli header di tabella, popolati dalla view via
         # ``set_header_tooltips`` con i testi del tooltip builder.
         self._header_tooltips: dict = {}
+        self._init_warning_state()
 
     def set_header_tooltips(self, tooltips: dict) -> None:
         """Accetta sia ``dict[header_label, testo]`` sia
@@ -157,7 +162,8 @@ class SuppliersTableModel(QAbstractTableModel):
                 return int(Qt.AlignVCenter | Qt.AlignLeft)
             return int(Qt.AlignCenter)
 
-        return None
+        # Icona / tooltip / bordo colorato delle righe in warning.
+        return self._warning_data_for_role(index, role)
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal:

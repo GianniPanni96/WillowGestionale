@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QDate
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDateEdit,
     QDialog,
@@ -90,6 +91,7 @@ class QTExpenseCreateViewH(QDialog):
         self.update_controller = app_context.update_controller
         self.fiscal_settings = app_context.fiscal_settings
         self.catalogo_elenchi = app_context.catalogo_elenchi
+        self.known_expenses_service = getattr(app_context, "known_expenses_service", None)
         self.on_expense_created = on_expense_created
 
         self.setWindowTitle("Aggiungi Nuova Spesa")
@@ -137,6 +139,7 @@ class QTExpenseCreateViewH(QDialog):
         self._build_user_anticipo_row()
         self._build_invoice_row()
         self._build_account_row()
+        self._build_remember_row()
 
         bottom = QHBoxLayout()
         bottom.setContentsMargins(20, 10, 20, 20)
@@ -287,6 +290,24 @@ class QTExpenseCreateViewH(QDialog):
         combo.addItems([a[DBAccountsColumns.NAME.value] for a in accounts])
         self._add_row(self.ACCOUNT_FIELD, self.ACCOUNT_FIELD, combo)
 
+    def _build_remember_row(self):
+        """
+        Spunta "spesa nota".
+
+        Salvando con questa spunta attiva, il profilo di compilazione
+        (fornitore, nome, categoria, IVA, deducibilita', conto) finisce in
+        ``known_expenses.json`` e verra' riproposto automaticamente
+        quando lo stesso esercente ricompare in un estratto conto
+        importato. Vedi ``ConfigManagers/known_expenses_manager.py``.
+        """
+        self.remember_checkbox = QCheckBox("Ricorda questa spesa per l'import da estratto conto")
+        self.remember_checkbox.setToolTip(
+            "Memorizza fornitore, nome, categoria, aliquota IVA, deducibilita' e conto.\n"
+            "Quando lo stesso esercente comparira' in un estratto conto importato,\n"
+            "la spesa verra' precompilata con questi valori."
+        )
+        self.form_layout.addRow("", self.remember_checkbox)
+
     # ------------------------------------------------------------------
     # Validazioni
     # ------------------------------------------------------------------
@@ -413,6 +434,32 @@ class QTExpenseCreateViewH(QDialog):
         combo.set_value(supplier_name)
         self._on_supplier_changed(supplier_name)
 
+    def _remember_expense_if_requested(self, expense_data: dict):
+        """Registra la spesa tra quelle note, se l'utente l'ha chiesto.
+
+        Un errore qui non deve mai far fallire il salvataggio della
+        spesa, che a questo punto e' gia' andato a buon fine: le spese
+        note sono un ausilio all'inserimento, non un dato di dominio.
+        """
+        if self.known_expenses_service is None or not self.remember_checkbox.isChecked():
+            return
+
+        supplier = expense_data.get(self.SUPPLIER_FIELD, "")
+        try:
+            self.known_expenses_service.remember(
+                merchant=supplier,
+                supplier=supplier,
+                expense_name=expense_data.get(DBExpensesColumns.NAME.value, ""),
+                category=expense_data.get(DBExpensesColumns.CATEGORY.value, ""),
+                iva_rate=expense_data.get(self.IVA_FIELD),
+                deducibile=expense_data.get(DBExpensesColumns.DEDUCIBILE.value, "No"),
+                account=expense_data.get(self.ACCOUNT_FIELD, ""),
+                amount=expense_data.get(DBExpensesColumns.TOT_AMOUNT.value),
+                user_deduzione=expense_data.get(self.USER_DEDUZIONE_FIELD) or "",
+            )
+        except Exception as exc:
+            print(f"[known_expenses] memorizzazione spesa nota fallita: {exc}")
+
     def _save_expense_data(self):
         expense_data = self._collect_expense_data()
 
@@ -442,6 +489,8 @@ class QTExpenseCreateViewH(QDialog):
         if not success:
             QMessageBox.critical(self, "ERRORE", message)
             return
+
+        self._remember_expense_if_requested(expense_data)
 
         # Aggiornamenti collaterali — coerenza con la legacy.
         try:

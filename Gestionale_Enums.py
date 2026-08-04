@@ -369,3 +369,14 @@ class DBAdminColumns(Enum):
 
 ADMIN_FIXED_NAME = "ADMIN"
 
+
+# Marcatore scritto nel campo NOTE dei fornitori creati automaticamente
+# dall'import di un estratto conto. Vive nelle note — quindi in una
+# colonna che esiste gia' — per non richiedere alcuna migrazione dei
+# database in produzione. Serve a due cose:
+# - far capire all'utente da dove arriva quel fornitore;
+# - alimentare il warning "anagrafica da completare" nella lista fornitori.
+# Il warning sparisce quando l'utente rimuove questa nota dal dettaglio,
+# cioe' quando dichiara di aver verificato i dati.
+AUTO_CREATED_SUPPLIER_NOTE = "Creato automaticamente dall'import estratto conto."
+

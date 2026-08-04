@@ -60,6 +60,7 @@ from QTViews.MenuWindows.QT_warnings_settings_dialog import QTWarningsSettingsDi
 from QTViews.MenuWindows.QT_load_backup_dialog import QTLoadBackupDialog
 from QTViews.LoginViews.QT_login_dialog import QTLoginDialog
 from QTViews.MenuWindows.QT_recurring_expenses_dialog import QTRecurringExpensesDialog
+from QTViews.MenuWindows.QT_known_expenses_dialog import QTKnownExpensesDialog
 
 if TYPE_CHECKING:
     from App_context import AppContext
@@ -280,9 +281,12 @@ class QTMainWindow(QMainWindow):
         fiscal.addAction("Modifica dati fiscali").triggered.connect(self._open_fiscal_settings)
         fiscal.addAction("Scadenze e rateizzazione").triggered.connect(self._open_installment_plans_settings)
 
-        recurring = menubar.addMenu("Spese Ricorrenti")
-        recurring.addAction("Modifica Spese Ricorrenti").triggered.connect(
+        expenses_menu = menubar.addMenu("Gestione Spese")
+        expenses_menu.addAction("Modifica Spese Ricorrenti").triggered.connect(
             self._open_recurring_expenses
+        )
+        expenses_menu.addAction("Gestione inserimento da estratto conto").triggered.connect(
+            self._open_known_expenses
         )
 
         fiscal_year = menubar.addMenu("Esercizio")
@@ -934,6 +938,9 @@ class QTMainWindow(QMainWindow):
 
     def _open_recurring_expenses(self):
         QTRecurringExpensesDialog(app_context=self.app_context, parent=self).exec()
+
+    def _open_known_expenses(self):
+        QTKnownExpensesDialog(app_context=self.app_context, parent=self).exec()
 
     def _open_fiscal_year_closer(self):
         if not QTFiscalYearCloserDialog.is_closer_available_now():

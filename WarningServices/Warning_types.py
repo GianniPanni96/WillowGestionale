@@ -78,6 +78,7 @@ WARNING_DOMAINS = (
     ("pagamenti", "PAGAMENTI"),
     ("produzioni", "PRODUZIONI"),
     ("spese", "SPESE"),
+    ("fornitori", "FORNITORI"),
     ("rimborsi", "RIMBORSI"),
     ("salari", "SALARI"),
 )
@@ -145,6 +146,12 @@ WARNING_CATALOG = {
          "Importo netto + IVA non corrisponde all'importo lordo."),
         ("deducibile_without_user", WarningSeverity.INCONSISTENCY, "Deducibile senza utente",
          "Spesa deducibile senza utente di deduzione indicato."),
+    ],
+    "fornitori": [
+        ("auto_created_from_import", WarningSeverity.INFO,       "Anagrafica da completare",
+         "Fornitore creato automaticamente durante l'import di un estratto conto: "
+         "partita IVA, sede e contatto sono vuoti e la categoria è quella di default. "
+         "Il warning sparisce quando rimuovi la nota di creazione automatica dal dettaglio."),
     ],
     "rimborsi": [
         ("client_missing",        WarningSeverity.CONSISTENCY,   "Cliente mancante",

@@ -1,10 +1,12 @@
 from ConfigManagers.app_settings_manager import AppSettingsManager
+from ConfigManagers.bank_import_history_manager import BankImportHistoryManager
 from ConfigManagers.catalogs_manager import CatalogsManager
 from ConfigManagers.fiscal_rules_manager import FiscalRulesManager
 from ConfigManagers.historical_financial_data_manager import (
     HistoricalFinancialDataManager,
     normalize_historical_file_data,
 )
+from ConfigManagers.known_expenses_manager import KnownExpensesManager
 from ConfigManagers.recurring_expenses_manager import RecurringExpensesManager
 
 
@@ -15,6 +17,12 @@ class ConfigManager:
         self.catalogs_manager = CatalogsManager()
         self.recurring_expenses_manager = RecurringExpensesManager()
         self.historical_financial_data_manager = HistoricalFinancialDataManager()
+        # Spese note + storico import: file autonomi, esclusi da
+        # load_config/save_config perche' non fanno parte della
+        # configurazione "di dominio" e si aggiornano per conto loro
+        # (append-only) durante l'uso dell'app.
+        self.known_expenses_manager = KnownExpensesManager()
+        self.bank_import_history_manager = BankImportHistoryManager()
 
     def load_config(self):
         config = {}

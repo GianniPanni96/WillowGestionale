@@ -255,6 +255,19 @@ CATALOGS_DEFAULT = {
 RECURRING_EXPENSES_DEFAULT = {"recurring_expenses": {}}
 
 
+# Profili di compilazione confermati dall'utente ("spese note"), usati
+# per l'autofill della preview di import da estratto conto. Il file
+# nasce vuoto e si popola man mano che l'utente spunta "Ricorda questa
+# spesa" al salvataggio. Vedi ConfigManagers/known_expenses_manager.py.
+KNOWN_EXPENSES_DEFAULT = {"known_expenses": {}}
+
+
+# Storico delle finestre temporali degli estratti conto gia' importati,
+# usato per avvisare l'utente quando un nuovo file si sovrappone a uno
+# precedente. Vedi ConfigManagers/bank_import_history_manager.py.
+BANK_IMPORT_HISTORY_DEFAULT = {"imports": []}
+
+
 HISTORICAL_FINANCIAL_DATA_DEFAULT = {
     "revenues": {},
     "deducted_expenses": {},

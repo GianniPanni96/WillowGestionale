@@ -13,6 +13,7 @@ from AnalyzerServices.User_analyzer_service import UserAnalyzerService
 from AnalyzerServices.Report_breakdown_analyzer_service import ReportBreakdownAnalyzerService
 
 from AnalyzerServices.Monthly_report_analyzer_service import MonthlyReportAnalyzerService
+from BankStatementServices.Known_expenses_service import KnownExpensesService
 from Updates_controller import UpdatesController
 
 from Model import DatabaseModel
@@ -31,6 +32,7 @@ from AggregateTooltipServices.Salaries_aggregate_tooltip_builder import Salaries
 from AggregateTooltipServices.Clients_aggregate_tooltip_builder import ClientsAggregateTooltipBuilder
 from AggregateTooltipServices.Suppliers_aggregate_tooltip_builder import SuppliersAggregateTooltipBuilder
 
+from Controllerss.Bank_statement_import_controller import BankStatementImportController
 from Controllerss.Client_controller import ClientController
 from Controllerss.Supplier_controller import SupplierController
 from Controllerss.Production_controller import ProductionController
@@ -66,6 +68,7 @@ from WarningServices.Invoice_warning_service import InvoiceWarningService
 from WarningServices.Payment_warning_service import PaymentWarningService
 from WarningServices.Expense_warning_service import ExpenseWarningService
 from WarningServices.Refund_warning_service import RefundWarningService
+from WarningServices.Supplier_warning_service import SupplierWarningService
 from WarningServices.Salary_warning_service import SalaryWarningService
 from Backup_manager import BackupImporter, BackupScheduler
 from Tab_ui_state_store import TabUIStateStore
@@ -179,6 +182,7 @@ class AppContext:
             user_query_service=self.user_query_service,
             invoices_query_service=self.invoices_query_service,
         )
+        self.supplier_warning_service:SupplierWarningService = SupplierWarningService()
         self.refund_warning_service:RefundWarningService = RefundWarningService(
             clients_query_service=self.clients_query_service,
             accounts_query_service=self.account_query_service,
@@ -263,6 +267,27 @@ class AppContext:
         self.config_manager:ConfigManager = config_manager
         self.gui_preferences_manager: GuiPreferencesManager = GuiPreferencesManager()
         self.gui_preferences_manager.ensure_exists()
+
+        # Import semi-automatico delle spese da estratto conto bancario.
+        # Le spese note alimentano l'autofill della preview; lo storico
+        # degli import serve a intercettare i periodi sovrapposti.
+        self.known_expenses_service: KnownExpensesService = KnownExpensesService(
+            self.config_manager.known_expenses_manager
+        )
+        self.bank_statement_import_controller: BankStatementImportController = BankStatementImportController(
+            expense_controller=self.expense_controller,
+            supplier_controller=self.supplier_controller,
+            salary_controller=self.salary_controller,
+            expenses_query_service=self.expenses_query_service,
+            suppliers_query_service=self.suppliers_query_service,
+            account_query_service=self.account_query_service,
+            user_query_service=self.user_query_service,
+            salary_query_service=self.salary_query_service,
+            known_expenses_service=self.known_expenses_service,
+            bank_import_history_manager=self.config_manager.bank_import_history_manager,
+            catalogo_elenchi=catalogo_elenchi,
+            fiscal_settings=self.fiscal_settings,
+        )
         # Alias di retrocompatibilita': consumer storici puntano ancora
         # a ``warnings_visibility_manager``. Stessa istanza, nessuna
         # divergenza di cache.

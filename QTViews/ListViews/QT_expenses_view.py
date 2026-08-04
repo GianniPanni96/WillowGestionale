@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from Gestionale_Enums import DBExpensesColumns, ExpensesAggregateData
+from QTViews.Creators.QT_bank_statement_import_view import QTBankStatementImportViewH
 from QTViews.Creators.QT_expense_create_view import QTExpenseCreateViewH
 from QTViews.ListViews.QT_base_list_view import QTBaseListView
 from QTViews.ListViews.QT_expenses_table_model import ExpensesTableModel
@@ -162,3 +163,33 @@ class QTExpensesViewH(QTBaseListView):
             on_expense_created=self._after_primary_create,
         )
         self._launch_creator(dialog)
+
+    def extra_bottom_buttons(self):
+        return [
+            (
+                "Importa da estratto conto",
+                self.open_bank_statement_import_dialog,
+                "Crea piu' spese in una volta leggendo l'estratto conto esportato "
+                "dall'app della banca (CSV Revolut, PDF WeBank).",
+            )
+        ]
+
+    def open_bank_statement_import_dialog(self):
+        """
+        Apre l'anteprima di import da estratto conto.
+
+        A differenza del creator di una singola spesa, qui non c'e' un
+        item "principale" da aprire in dettaglio: al termine si ricarica
+        semplicemente la lista.
+        """
+        dialog = QTBankStatementImportViewH(
+            app_context=self.app_context,
+            parent=self,
+            on_expenses_imported=self._after_statement_import,
+        )
+        self._launch_creator(dialog)
+
+    def _after_statement_import(self, _saved_count):
+        idx = self.window_combo.currentIndex()
+        _, days = self.TIME_WINDOWS[idx]
+        self._reload_data(window_days=days)

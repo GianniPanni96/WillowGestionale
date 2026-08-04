@@ -269,7 +269,11 @@ class ExpenseController:
                 print(f"Errore creando spesa '{nominal}': {e}")
 
     def add_DB_voices_for_recurring_expenses(self):
-        default_sector_key = self.catalogo_elenchi["clients_business_sectors"][0][0]
+        # Il catalogo e' una lista di coppie (chiave, descrizione). Sulla
+        # colonna CATEGORIA si salva la DESCRIZIONE, non la chiave: e' la
+        # convenzione del creator manuale dei fornitori, che scrive il
+        # testo mostrato nel combo.
+        default_sector = self.catalogo_elenchi["clients_business_sectors"][0][1]
 
         for expense in self.recurring_expenses_settings.values():
             supplier_name = expense.supplier
@@ -280,7 +284,7 @@ class ExpenseController:
                 esito, to_print = self.supplier_controller.save_supplier(
                     supplier_data={
                         DBSuppliersColumns.NAME.value: supplier_name,
-                        DBSuppliersColumns.CATEGORIA.value: default_sector_key,
+                        DBSuppliersColumns.CATEGORIA.value: default_sector,
                     }
                 )
                 print(to_print)

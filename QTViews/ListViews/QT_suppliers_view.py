@@ -62,9 +62,14 @@ class QTSuppliersViewH(QTBaseListView):
     # Hook
     # ------------------------------------------------------------------
 
+    # Warnings di dominio (cfr SupplierWarningService).
+    WARNING_SERVICE_ATTR = "supplier_warning_service"
+    WARNING_DOMAIN_KEY = "fornitori"
+
     def _setup_services(self, app_context: "AppContext"):
         self.suppliers_query_service = app_context.suppliers_query_service
         self.suppliers_analyzer_service = app_context.suppliers_analyzer_service
+        self.supplier_warning_service = app_context.supplier_warning_service
 
     def fetch_items(self, window_days):
         if window_days is None:
